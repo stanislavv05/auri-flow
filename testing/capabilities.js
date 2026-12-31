@@ -1,0 +1,1 @@
+return JSON.stringify([CSS.supports('transition-behavior: allow-discrete'),CSS.supports('overlay: auto'),typeof CSSStartingStyleRule, typeof Element.prototype.animate, document.hidden,matchMedia('(prefers-reduced-motion: reduce)').matches])
