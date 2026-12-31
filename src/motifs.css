@@ -1,0 +1,60 @@
+header{padding-inline:3px;gap:4px}
+.looks button{padding-inline:5px}
+.language{font-size:12px;letter-spacing:.015em;font-weight:600;min-width:32px;min-height:31px;background:var(--sel);color:var(--selInk);border-radius:11px}
+.language:hover{box-shadow:inset 0 0 0 1px var(--navMuted)}
+.avatar{background:linear-gradient(145deg,#305488,#0b1931);color:#eacf97;display:grid;place-items:center}
+.avatar .icon{margin:0;color:inherit}
+.view1>.head{align-items:center}
+.progressTools,.motifs{display:flex;align-items:center}
+.progressTools{margin-left:auto;gap:12px}
+.motifs{padding:4px;border-radius:26px;gap:3px;border:1px solid var(--glass-border);background:var(--soft)}
+.motifs button{min-height:34px;border-radius:20px;padding:0 15px;gap:7px;letter-spacing:-.01em;font-size:14px;font-weight:520;color:var(--muted)}
+.motifs button:hover{background:var(--soft);color:var(--ink)}
+.motifs button.picked{background:var(--bigBtn);color:var(--bigBtnInk);box-shadow:inset 0 1px #fff9,0 1px 5px #0b19311a}
+.progressTools .outline{width:42px;padding:0}
+.view1 .map{height:auto;max-height:min(51cqw,710px)}
+.view1 .model,.mini .bust{inset:0;display:grid;place-items:center;background:none;filter:none;transform:none;width:auto;height:auto}
+.model>svg,.bust>svg{position:absolute;height:100%;width:100%;overflow:visible}
+.view1 .model{inset:0 3%}
+body[data-look] .view1 .model{filter:none}
+.view1 .plane{opacity:.64}
+.view1 .person{z-index:1;pointer-events:none}
+.view1 .lines{opacity:.68}
+.view1 .compass,.view1 .shadow{display:none}
+.view1 .level{margin-top:20px;width:min(410px,65%)}
+.visualNote{font-size:13px;font-weight:400;text-align:center;line-height:1.35;color:var(--muted);letter-spacing:-.005em;margin:10px auto 0}
+.mini .bust{inset:7% 0% 19% 34%;z-index:-1;transition:transform .19s ease-out}
+.mini:hover .bust{transform:scale(1.035)}
+.mini:after{background:linear-gradient(0deg,#07152af2 0%,#091d37b5 12%,#091e3900 34%);z-index:-1}
+.mini .arcs{display:none}
+.mini .aura{background:radial-gradient(ellipse at 68% 46%,#47659180,transparent 58%),linear-gradient(125deg,#0b1931,#183962)}
+.mini .expand{margin-top:-5px;margin-right:-5px}
+.mini .bigNum{margin-top:27%;font-size:clamp(55px,6.65cqw,86px)}
+body[data-motif="0"] .skillnode:hover .node{box-shadow:0 0 12px #f4cd8488}
+body[data-motif="1"] .view1 .model{inset:0 7%}
+body[data-motif="2"] .view1 .model{inset:-1% 0}
+@media(max-width:1180px){
+  header{padding:0 2px}.looks button{padding-inline:4px}
+  .language{font-size:11px;min-width:26px}.reset{font-size:11px;gap:3px}
+  .motifs button{padding:0 12px;font-size:13px}
+}
+@media(max-height:740px){
+ .view1 .level{margin-top:13px}.visualNote{font-size:12px;margin-top:8px}
+}
+@media(max-width:800px){
+ .view1>.head{flex-direction:column;align-items:stretch}
+ .progressTools{justify-content:space-between;margin:9px auto;gap:7px}
+ .motifs button{padding-inline:8px}
+ .view1 .map{max-height:none}
+ .view1 .model{height:100%}.view1 .level{width:100%}
+ .motifs .icon{display:none}
+}
+.mini .bust{inset:10% 3% 23% 36%}
+.map:has([data-a="skill:0"]:is(:hover,:focus-visible)) .moon0 .moonHalo{opacity:1;stroke-width:3;stroke:var(--accent)}
+.map:has([data-a="skill:1"]:is(:hover,:focus-visible)) .moon1 .moonHalo{opacity:1;stroke-width:3;stroke:var(--accent)}
+.map:has([data-a="skill:2"]:is(:hover,:focus-visible)) .moon2 .moonHalo{opacity:1;stroke-width:3;stroke:var(--accent)}
+.map:has([data-a="skill:3"]:is(:hover,:focus-visible)) .moon3 .moonHalo{opacity:1;stroke-width:3;stroke:var(--accent)}
+.map:has([data-a="skill:4"]:is(:hover,:focus-visible)) .moon4 .moonHalo{opacity:1;stroke-width:3;stroke:var(--accent)}
+.map:has([data-a="skill:5"]:is(:hover,:focus-visible)) .moon5 .moonHalo{opacity:1;stroke-width:3;stroke:var(--accent)}
+.map:has([data-a="skill:6"]:is(:hover,:focus-visible)) .moon6 .moonHalo{opacity:1;stroke-width:3;stroke:var(--accent)}
+.map:has([data-a="skill:7"]:is(:hover,:focus-visible)) .moon7 .moonHalo{opacity:1;stroke-width:3;stroke:var(--accent)}

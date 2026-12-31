@@ -1,0 +1,93 @@
+
+/* The sidebar stays fixed while the linked Reminders lists scroll independently. */
+.mark{width:37px;height:37px;transform:none}
+.brand{font-size:clamp(21px,1.9vw,28px);margin:0 10px clamp(14px,2.4vh,24px)}
+.brand,.foot,aside nav,.habits{flex:none}
+aside{min-width:0}
+.projects{flex:1;min-height:110px;display:flex;flex-direction:column;overflow:hidden}
+.block{margin-top:clamp(12px,2.1vh,28px)}
+.habits{margin-bottom:clamp(8px,1.7vh,26px)}
+.scroller{overflow-y:auto;overflow-x:hidden;flex:1;scrollbar-width:thin;scrollbar-color:#97abca5c transparent;overscroll-behavior:contain}
+.nav.project,.nav.aggregate,.nav.habit{min-height:clamp(32px,4.4vh,45px);font-size:clamp(13px,1.18vw,16px);text-align:left}
+.nav.aggregate>.icon{margin-left:1px}
+.nav.project span,.nav.aggregate span,.nav.habit span:first-of-type, .choose,#results small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nav.project .folder{min-width:19px}
+.cloud{width:27px;height:24px;color:var(--navMuted);border-radius:8px;margin-right:-5px}
+.cloud:hover,.reset:hover{background:#a1b5d830}
+.cloud.ok{color:#8cdac5}
+body[data-look="2"] .cloud.ok{color:#398472}
+.reset{width:32px;border-radius:20px}
+.banner{background:var(--soft);border:1px solid var(--line);border-radius:14px;color:var(--accent);font-size:14px;padding:12px 16px;margin:0 0 17px;width:100%;justify-content:flex-start}
+.banner svg:last-child{margin-left:auto}
+.head{gap:15px}
+.head>div:first-child{min-width:0}
+h1{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-bottom:.04em}
+.dayTools,.taskTools,.dateTools,.clearTools{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.dateTools{gap:0;border-radius:24px;border:1px solid var(--line);background:var(--card);box-shadow:var(--glass-shadow);padding:3px}
+.dateTools button{width:34px;height:34px;border-radius:50%;color:var(--ink)}
+.dateTools button:hover{background:var(--soft)}
+.taskTools{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.group h4{overflow-wrap:anywhere}
+.taskName{flex-direction:column;align-items:flex-start;gap:3px}
+.taskName>span,.taskName small{max-width:100%;overflow-wrap:anywhere}
+.taskName small{font-size:12px;gap:8px;flex-wrap:wrap}
+.taskName small em{font-style:normal}
+.late,#formError{color:#bb4329}
+body[data-look="0"] :is(.late,#formError){color:#ffb59b}
+.duration:empty{min-width:0}
+.task.done .duration:empty{margin-left:5px}
+button.pending{opacity:.45}
+.choose{display:block;position:relative;text-overflow:ellipsis;text-align:left;padding-right:23px}
+.choose svg{position:absolute;right:3px;top:calc(50% - 7px)}
+#source{color:var(--muted);font-size:12px;margin:18px 0 0;line-height:1.55}
+#formError:not(:empty){font-size:13px;margin-top:12px}
+#results{max-height:53vh;overflow-y:auto;margin-top:10px}
+#results span{min-width:0}
+#results small{display:block;color:var(--muted);line-height:1.6}
+.clearTools{align-self:end;height:43px;gap:6px}
+.clearTools button{padding:7px 10px;font-size:12px}
+dialog{width:min(510px,94vw)}
+dialog p{overflow-wrap:anywhere}
+dialog button:disabled{opacity:.45}
+#notice:not(.show){visibility:hidden}
+#saveWarning{position:fixed;top:8px;left:50%;transform:translateX(-50%);border-radius:19px;background:#a53211;color:white;padding:8px 18px;font-size:14px;z-index:40}
+#saveWarning[hidden]{display:none}
+.failed{position:fixed;inset:30% 10%;line-height:1.8;text-align:center}
+@media(max-height:740px){
+ .brand{margin-bottom:10px}
+ aside .kicker{margin-bottom:4px}
+ .nav.project,.nav.aggregate,.nav.habit{min-height:30px}
+ .block{margin-top:10px}
+ .habits{margin-bottom:6px}
+}
+@media(max-width:1180px){
+ .taskTools .textButton{font-size:12px;padding:6px 9px;gap:4px}
+ .taskTools .textButton svg:last-child{display:none}
+ .nav.project,.nav.aggregate,.nav.habit{gap:8px}
+ .stats>div{padding-inline:11px}
+ .stats span{font-size:12px}
+}
+
+dialog select{overflow:hidden;text-overflow:ellipsis}
+.group h4 .pdot{flex-shrink:0}
+.profile>div:not(.avatar){white-space:nowrap;min-width:0}
+@media(max-width:1180px){.profile{padding-inline:6px;gap:7px;font-size:13px}}
+textarea{resize:none;min-height:43px;max-height:106px;display:block;font:inherit;font-size:15px;line-height:20px;letter-spacing:-.01em;width:100%;padding:10px 11px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px}
+textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+
+.listCount{margin:0 auto 0 7px;font-size:12px;opacity:.8}
+#preferences h3{margin:18px 0 10px}
+#preferences p{font-size:12px;color:var(--muted)}
+.nameGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:7px}
+.nameGrid label{flex-direction:row;align-items:center}
+.nameGrid input{height:34px;padding:5px 8px;font-size:13px}
+.nameGrid input::placeholder{opacity:1;color:var(--muted)}
+.dailyNames{grid-template-columns:1fr}
+.skdesc strong,.best div,.modalTop h2{overflow-wrap:anywhere}
+.skdesc strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+header{padding-inline:1px;gap:3px}
+@media(max-width:1180px){
+ header .reset{width:26px}
+ .looks button{padding-inline:5px}
+}
+

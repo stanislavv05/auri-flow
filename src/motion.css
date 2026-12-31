@@ -1,0 +1,65 @@
+
+/* Native modal focus is released immediately. Only the outgoing visual stays. */
+#flowShade {
+ position:fixed;inset:0;pointer-events:none;z-index:6;visibility:hidden;opacity:0;
+ background:#020c205c;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)
+}
+body:has(#modal[open]) #flowShade {visibility:visible;opacity:1}
+#modal::backdrop {background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+#modal[data-leaving]:not([open]){
+ display:block;position:fixed;inset:0;margin:auto;z-index:7;pointer-events:none
+}
+.bar span{transform-origin:0 50%;position:relative;overflow:hidden}
+#motionSetting{margin:16px 0 0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;font-size:14px;color:var(--ink)}
+#motionSetting input{width:17px;height:17px;accent-color:var(--accent);margin:0}
+#motionSetting small{font-size:12px;color:var(--muted);max-width:60%;text-align:right}
+@keyframes flow-sheen{
+ 0%{opacity:0;transform:translate3d(-135%,0,0) skewX(-19deg)}
+ 22%{opacity:.82}
+ 72%{opacity:.68}
+ 100%{opacity:0;transform:translate3d(300%,0,0) skewX(-19deg)}
+}
+@keyframes flow-sweep{
+ 0%{transform:translateX(-104%);opacity:0}
+ 24%,60%{opacity:.9}
+ 100%{transform:translateX(106%);opacity:0}
+}
+@media (prefers-reduced-motion:no-preference){
+ html:not(.quiet) #flowShade{transition:opacity 135ms ease,visibility 0s linear 140ms}
+ html:not(.quiet) body:has(#modal[open]) #flowShade{transition:opacity 175ms ease}
+ html:not(.quiet) :is(.nav,.profile,.dateTools button,.textButton,.language,.reset,.motifs button,.quick,.plain,.cloud){
+  transition:background-color .14s,color .14s,box-shadow .16s,opacity .12s
+ }
+ html:not(.quiet) :is(.primary,.outline,.play,.mini,.language,.reset,.textButton,.modalTop .plain,.dateTools button){
+  transition:scale .19s cubic-bezier(.2,.8,.2,1),box-shadow .18s,background-color .15s,opacity .1s,filter .16s
+ }
+ html:not(.quiet) :is(.primary,.outline,.play,.language,.reset,.textButton,.modalTop .plain,.dateTools button):active{scale:.963;transition-duration:55ms}
+ html:not(.quiet) .mini:active{scale:.989;transition-duration:70ms}
+ html:not(.quiet) .nav .tile,html:not(.quiet) .box{transition:scale .17s ease-out,border-color .12s,background-color .12s}
+ html:not(.quiet) :is(.checkHit,.habit):active .box,html:not(.quiet) .nav:active .tile{scale:.86;transition-duration:55ms}
+ html:not(.quiet) .task:before{transition:background-color .13s}
+ html:not(.quiet) .mini .expand svg{transition:translate .24s cubic-bezier(.2,.7,.2,1)}
+ html:not(.quiet) .mini:hover .expand svg{translate:1px -1px}
+ html:not(.quiet) .mini:before,html:not(.quiet) .primary:before{
+  content:"";position:absolute;inset:-20% auto -20% 0;width:54%;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,transparent 4%,#e0f0ff08 28%,#fff5d72a 52%,#fff9e50b 69%,transparent 94%);opacity:0
+ }
+ html:not(.quiet) .primary{overflow:clip;isolation:isolate}
+ html:not(.quiet) .primary:before{background:linear-gradient(90deg,transparent,#fff8d856,transparent)}
+ html:not(.quiet) .primary:hover:before{animation:flow-sheen .69s cubic-bezier(.15,.55,.3,1)}
+ html:not(.quiet) .mini:hover:before,html:not(.quiet) .mini.flow-glint:before{animation:flow-sheen .98s cubic-bezier(.17,.55,.35,1)}
+ html:not(.quiet) .bar.flow-fill span:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent 8%,#fffbe96b 40%,#fffde8d1 53%,transparent 87%);
+  animation:flow-sweep .67s cubic-bezier(.25,.68,.33,1) .06s
+ }
+ html:not(.quiet) #notice{transition:opacity .15s,transform .22s cubic-bezier(.18,.84,.21,1),visibility 0s linear .16s}
+ html:not(.quiet) #notice.show{transition-delay:0s}
+}
+html.quiet *,html.quiet *:before,html.quiet *:after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{transition:none!important;animation:none!important}
+ .mini:hover .bust,.skillnode:hover .node,.skillnode:focus-visible .node{transform:none}
+}
+html.quiet .mini:hover .bust,html.quiet .skillnode:hover .node,html.quiet .skillnode:focus-visible .node{transform:none}
+
