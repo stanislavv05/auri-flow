@@ -1,0 +1,45 @@
+private func tests() throws {
+    var count = 0
+    func expect(_ value: Bool, _ info: String = "") {
+        guard value else {print("FAIL: \(info)"); exit(1)}
+        count += 1
+    }
+    let input1 = try JSONSerialization.jsonObject(with: Data(#"{"op":"complete","id":"abc","revision":"123","done":true}"#.utf8)) as! [String:Any]
+    expect(try ReminderRequest(input1).done == true)
+    expect(try ReminderRequest(["op":"complete","id":"abc","revision":"123","done":false]).done == false)
+    let invalid:[[String:Any]] = [
+        ["op":"delete"], ["op":"create","list":"test"], ["op":"update","title":"test","id":"abc"],
+        ["op":"update","revision":"123","id":"abc","date":false],
+        ["op":"complete","id":"abc","revision":"123","done":1],
+        ["op":"create","title":" \n  ","list":"test"], ["op":"update","id":"abc","revision":"123","done":false],
+        ["op":"complete","id":"abc","revision":"123","done":true,"title":"e"],["op":"snapshot","list":"test"]
+    ]
+    for input in invalid { expect((try? ReminderRequest(input)) == nil) }
+    let row:ReminderRow = ["status":"authorized","lists":[["id":"abc","writable":true] as ReminderRow],"tasks":[ReminderRow]()]
+    expect(JSONSerialization.isValidJSONObject(row))
+    let badDates:[(String,String)] = [
+        ("2027-01-00",""),("2027-01-32",""),("0000-01-01",""),("2027-01-01","24:00"),("2027-01-01","12:60"),
+        ("2027-01-01","-1:00"),("2027-01-01","1:00"), ("2027-1-01",""),("2027-02-29",""),("2027-01-01-",""),
+        ("","12:00"), ("2027-01-01","02:00:00"), ("2027-03-28","02:30"),("2027-03-28","02:00")
+    ]
+    for (date,time) in badDates { do {
+        _ = try ReminderSchedule(date: date, time: time).components(previous: nil)
+        expect(false,"invalid accepted \(date) \(time) (\(TimeZone.current))")
+    } catch {count += 1}}
+    for (date,time) in [("2026-12-29",""),("2026-12-29","00:00"),("2027-03-28",""),("2027-03-28","01:59"),("2027-03-28","03:00"),("2027-10-31","02:15"),("2028-02-29","18:00")] {
+        let start = ReminderSchedule(date: date,time:time)
+        let zone = TimeZone(identifier:"Asia/Tokyo")!
+        let foreign = DateComponents(calendar:Calendar(identifier:.gregorian),timeZone: zone,year:2026,month:12,day:28,hour:11,minute:30)
+        let floating = DateComponents(calendar:Calendar(identifier:.gregorian),year:2026,month:12,day:28,hour:11,minute:30)
+        for previous in [nil,foreign,floating] {
+            let item = try start.components(previous: previous)!
+            expect(item.calendar?.identifier == .gregorian)
+            expect(ReminderSchedule(item)==start)
+            if time.isEmpty { expect(item.hour == nil && item.minute == nil && item.second == nil && item.timeZone == nil) }
+            else if let previous { expect(item.timeZone == previous.timeZone) }
+        }
+    }
+    expect(try ReminderSchedule(date:"",time:"").components(previous:nil) == nil)
+    print("Passed \(count) request/date assertions")
+}
+try tests()

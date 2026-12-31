@@ -1,0 +1,85 @@
+@main
+struct Tests {
+    @MainActor static func main() async throws {
+        typealias Row = [String:Any]
+        let store = Reminders()
+        var n = 0
+        func expect(_ success: Bool, _ info: String = "") {
+            guard success else { print("FAIL: \(info) assert \(n+1)"); exit(1) }
+            n+=1
+        }
+        @MainActor func send(_ input:Row) async throws -> Row {
+            let v=try await store.handle(input)
+            expect(JSONSerialization.isValidJSONObject(v),"Valid JSON")
+            return v
+        }
+        @MainActor func reject(_ input:Row, _ error:String) async {
+            let prior=EKEventStore.writes
+            do {
+                _=try await send(input)
+                expect(false,"Unexpected successful write")
+            } catch let e {
+                expect(e.localizedDescription == error, e.localizedDescription)
+                expect(EKEventStore.writes == prior)
+            }
+        }
+        let first = try await send(["op":"snapshot"])
+        expect(first["status"] as? String == "notDetermined")
+        expect(EKEventStore.requests==0)
+        await reject(["op":"create","list":"a","title":"One"],"FLOW_DENIED")
+        let initial = try await send(["op":"authorize"])
+        expect(initial["status"] as? String == "authorized")
+        expect((initial["lists"] as? [Row])?.count == 4)
+        expect(initial["defaultList"] as? String == "a")
+        expect(EKEventStore.requests==1)
+        await reject(["op":"create","list":"c","title":"test"],"FLOW_READ_ONLY")
+        await reject(["op":"create","list":"a","title":"test","date":"2027-02-29"],"FLOW_INVALID_DATE")
+        let created = try await send(["op":"create","list":"a","title":"Title","date":"2026-12-29","time":""])
+        expect(created["verified"] as? Bool == true)
+        let task = created["task"] as! Row
+        let id = task["id"] as! String
+        let saved=EKEventStore.items[id]!
+        expect(saved.dueDateComponents?.hour == nil)
+        expect(saved.alarms == nil)
+        expect(task["time"] as? String == "")
+        @MainActor func update(_ fields:Row) async throws -> Row {
+            let snap = try await send(["op":"snapshot"])
+            let revision = ((snap["tasks"] as! [Row]).first!["revision"] as! String)
+            let op = fields.keys.contains("done") ? "complete" : "update"
+            let data=fields.merging(["id":id,"op":op,"revision":revision]) { a,_ in a }
+            let response = try await send(data)
+            expect(response["verified"] as? Bool == true)
+            expect(EKEventStore.items.count == 1)
+            expect(saved.notes == "fixture notes")
+            return response["task"] as! Row
+        }
+        let dateOnly=try await update(["date":"2027-03-26"])
+        expect(dateOnly["time"] as? String == "")
+        await reject(["op":"update","id":id,"revision":task["revision"] as! String,"date":"2027-02-01"],"FLOW_STALE")
+        await reject(["op":"update","id":id,"revision":dateOnly["revision"] as! String,"list":"c"],"FLOW_READ_ONLY")
+        await reject(["op":"update","id":id,"revision":dateOnly["revision"] as! String,"list":"d"],"FLOW_NEEDS_APPLE")
+        let timed = try await update(["time":"12:30"])
+        expect(timed["date"] as? String == "2027-03-26")
+        expect(saved.alarms?.count == 1)
+        expect(saved.alarms?.first?.absoluteDate == saved.dueDateComponents?.date)
+        saved.addAlarm(EKAlarm(absoluteDate:saved.dueDateComponents!.date!.addingTimeInterval(-3600)))
+        let moved = try await update(["date":"2027-03-29","list":"b","title":"New Title"])
+        expect(moved["list"] as? String == "b")
+        expect(moved["title"] as? String == "New Title")
+        expect(moved["time"] as? String == "12:30")
+        expect(saved.alarms!.first!.absoluteDate == saved.dueDateComponents!.date)
+        expect(saved.alarms!.last!.absoluteDate == saved.dueDateComponents!.date!.addingTimeInterval(-3600))
+        await reject(["op":"update","id":id,"revision":moved["revision"] as! String,"time":""],"FLOW_NEEDS_APPLE")
+        saved.hasRecurrenceRules = true
+        let completed = try await update(["done":true])
+        expect(completed["done"] as? Bool == true)
+        expect(completed["recurring"] as? Bool == true)
+        expect(completed["completed"] as? String == ReminderSchedule.day(Date()))
+        let reopened = try await update(["done":false])
+        expect(reopened["completed"] as? String == "")
+        expect(reopened["time"] as? String == "12:30")
+        EKEventStore.permission = .restricted
+        expect(try await send(["op":"snapshot"])["status"] as? String == "restricted")
+        print("Passed \(n) offline mock assertions")
+    }
+}

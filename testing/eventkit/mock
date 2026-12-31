@@ -1,0 +1,69 @@
+import Foundation
+enum EKEntity { case reminder }
+enum EKPermission { case restricted, notDetermined, fullAccess, denied }
+enum EKProximity { case none }
+class EKAlarm {
+    var absoluteDate:Date?
+    var structuredLocation:String? = nil
+    var proximity:EKProximity = .none
+    init(absoluteDate:Date) { self.absoluteDate = absoluteDate }
+}
+class EKSource {
+    var sourceIdentifier:String
+    init(_ id:String){ sourceIdentifier=id }
+}
+class EKCalendar {
+    var source:EKSource?
+    let calendarIdentifier:String
+    var allowsContentModifications:Bool
+    var title:String
+    init(_ id:String, _ source:String, _ writable:Bool) {
+        self.source = EKSource(source)
+        calendarIdentifier = id
+        title = id
+        allowsContentModifications = writable
+    }
+}
+class EKItem {}
+class EKReminder: EKItem {
+    var calendar:EKCalendar?
+    let calendarItemIdentifier=UUID().uuidString
+    var lastModifiedDate:Date?
+    var creationDate:Date? = Date()
+    var title:String?
+    var dueDateComponents, startDateComponents:DateComponents?
+    var isCompleted = false { didSet { completionDate = isCompleted ? Date() : nil } }
+    var completionDate:Date? = nil
+    var hasRecurrenceRules = false
+    var hasChanges = true
+    var alarms:[EKAlarm]?
+    var notes = "fixture notes"
+    func addAlarm(_ alarm: EKAlarm) { alarms = (alarms ?? []) + [alarm] }
+    init(eventStore: EKEventStore) {}
+}
+class EKEventStore {
+    nonisolated(unsafe) static var permission:EKPermission = .notDetermined
+    nonisolated(unsafe) static var writes = 0
+    nonisolated(unsafe) static var requests = 0
+    nonisolated(unsafe) static var items = [String:EKReminder]()
+    nonisolated(unsafe) static var calendars = [EKCalendar("a","A",true),EKCalendar("b","A",true),EKCalendar("c","A",false),EKCalendar("d","B",true)]
+    static func authorizationStatus(for entity:EKEntity) -> EKPermission { permission }
+    func requestFullAccessToReminders(completion: (Bool, Error?)->Void) {
+       Self.requests += 1
+       Self.permission = .fullAccess
+       completion(true,nil)
+    }
+    func calendars(for entity: EKEntity) -> [EKCalendar] { Self.calendars }
+    func defaultCalendarForNewReminders() -> EKCalendar? { Self.calendars.first }
+    func predicateForReminders(in items:[EKCalendar]) -> String { "all" }
+    func fetchReminders(matching predicate:String,completion:([EKReminder]?)->Void) { completion(Array(Self.items.values)) }
+    func calendarItem(withIdentifier id:String) -> EKItem? { Self.items[id] }
+    func reset(){}
+    func save(_ item:EKReminder, commit:Bool) throws {
+        if commit {
+            Self.writes += 1
+            item.lastModifiedDate=Date()
+            Self.items[item.calendarItemIdentifier] = item
+        }
+    }
+}
